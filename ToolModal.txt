@@ -1,0 +1,441 @@
+
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+import { X, Copy, Download, RefreshCw } from "lucide-react";
+
+export default function ToolModal({ tool, onClose }) {
+    const [values, setValues] = useState({});
+    const [result, setResult] = useState("");
+    const [qrImage, setQrImage] = useState("");
+    const [notes, setNotes] = useState(() => {
+        try {
+            return localStorage.getItem("dailyuseful-notes") || "";
+        } catch {
+            return "";
+        }
+    });
+
+    useEffect(() => {
+        setValues({});
+        setResult("");
+        setQrImage("");
+    }, [tool.id]);
+
+    function update(key, value) {
+        setValues(old => ({ ...old, [key]: value }));
+        setResult("");
+    }
+
+    function field(key, label, type = "number", placeholder = "") {
+        return (
+            <label className="field">
+                {label}
+                <input
+                    type={type}
+                    placeholder={placeholder}
+                    value={values[key] || ""}
+                    onChange={e => update(key, e.target.value)}
+                />
+            </label>
+        );
+    }
+
+    function calculate() {
+        const n = key => Number(values[key]);
+
+        switch (tool.id) {
+            case "percentage":
+                if (n("total") <= 0) {
+                    setResult("Enter a valid total.");
+                    break;
+                }
+                setResult(
+                    `${n("value")} is ${(
+                        n("value") / n("total") * 100
+                    ).toFixed(2)}% of ${n("total")}.`
+                );
+                break;
+
+            case "discount": {
+                const price = n("price");
+                const discount = n("discount");
+
+                if (price < 0 || discount < 0 || discount > 100) {
+                    setResult("Enter a valid price and discount (0–100%).");
+                    break;
+                }
+
+                const savings = price * discount / 100;
+                setResult(
+                    `Final price: ₹${(price - savings).toFixed(2)} | You save: ₹${savings.toFixed(2)}`
+                );
+                break;
+            }
+
+            case "emi": {
+                const p = n("loan");
+                const annualRate = n("rate");
+                const months = n("months");
+
+                if (p <= 0 || annualRate < 0 || months <= 0 ||
+                    !Number.isInteger(months)) {
+                    setResult("Enter valid loan details and a whole number of months.");
+                    break;
+                }
+
+                const r = annualRate / 1200;
+                const emi = r === 0
+                    ? p / months
+                    : p * r * Math.pow(1 + r, months) /
+                    (Math.pow(1 + r, months) - 1);
+
+                setResult(
+                    `Monthly EMI: ₹${emi.toFixed(2)} | Total payment: ₹${(emi * months).toFixed(2)}`
+                );
+                break;
+            }
+
+            case "bmi": {
+                const weight = n("weight");
+                const height = n("height") / 100;
+
+                if (weight <= 0 || height <= 0) {
+                    setResult("Enter valid height and weight.");
+                    break;
+                }
+
+                const bmi = weight / (height * height);
+                const category = bmi < 18.5
+                    ? "Underweight"
+                    : bmi < 25
+                        ? "Normal range"
+                        : bmi < 30
+                            ? "Overweight"
+                            : "Obesity range";
+
+                setResult(`Your BMI: ${bmi.toFixed(1)} — ${category}`);
+                break;
+            }
+
+            case "age": {
+                if (!values.dob) {
+                    setResult("Please enter your date of birth.");
+                    break;
+                }
+
+                const birth = new Date(values.dob + "T00:00:00");
+                const today = new Date();
+
+                if (isNaN(birth.getTime()) || birth > today) {
+                    setResult("Enter a valid date of birth.");
+                    break;
+                }
+
+                let years = today.getFullYear() - birth.getFullYear();
+                let months = today.getMonth() - birth.getMonth();
+                let days = today.getDate() - birth.getDate();
+
+                if (days < 0) {
+                    months--;
+                    const previousMonth = new Date(
+                        today.getFullYear(),
+                        today.getMonth(),
+                        0
+                    );
+                    days += previousMonth.getDate();
+                }
+
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+
+                setResult(`${years} years, ${months} months and ${days} days old.`);
+                break;
+            }
+
+            case "word": {
+                const text = values.text || "";
+                const words = text.trim()
+                    ? text.trim().split(/\s+/).length
+                    : 0;
+                const sentences = text.trim()
+                    ? (text.match(/[.!?]+/g) || []).length
+                    : 0;
+
+                setResult(
+                    `Words: ${words} | Characters: ${text.length} | Sentences: ${sentences}`
+                );
+                break;
+            }
+
+            case "password": {
+                const length = n("length") || 16;
+
+                if (!Number.isInteger(length) || length < 8 || length > 64) {
+                    setResult("Choose a length between 8 and 64.");
+                    break;
+                }
+
+                const chars =
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*";
+                const random = new Uint32Array(length);
+                crypto.getRandomValues(random);
+
+                const password = Array.from(
+                    random,
+                    value => chars[value % chars.length]
+                ).join("");
+
+                setResult(password);
+                break;
+            }
+
+            case "unit": {
+                const value = n("amount");
+                const from = values.from;
+                const to = values.to;
+
+                const factors = {
+                    m: 1,
+                    km: 1000,
+                    cm: 0.01,
+                    mm: 0.001,
+                    ft: 0.3048,
+                    kg: 1,
+                    g: 0.001,
+                    lb: 0.45359237
+                };
+
+                if (!Number.isFinite(value) || !factors[from] || !factors[to]) {
+                    setResult("Select compatible units and enter a valid value.");
+                    break;
+                }
+
+                const lengthUnits = ["m", "km", "cm", "mm", "ft"];
+                const weightUnits = ["kg", "g", "lb"];
+
+                const compatible =
+                    (lengthUnits.includes(from) && lengthUnits.includes(to)) ||
+                    (weightUnits.includes(from) && weightUnits.includes(to));
+
+                if (!compatible) {
+                    setResult("Choose units from the same category.");
+                    break;
+                }
+
+                setResult(
+                    `${value} ${from} = ${(value * factors[from] / factors[to]).toFixed(4)} ${to}`
+                );
+                break;
+            }
+
+            default:
+                break;
+        }
+    }
+
+    async function generateQR() {
+        if (!values.qrText?.trim()) {
+            setResult("Enter text or a URL first.");
+            return;
+        }
+
+        try {
+            const url = await QRCode.toDataURL(values.qrText, {
+                width: 300,
+                margin: 2
+            });
+
+            setQrImage(url);
+            setResult("QR code created successfully!");
+        } catch {
+            setResult("Could not generate QR code.");
+        }
+    }
+
+    function saveNotes(value) {
+        setNotes(value);
+        try {
+            localStorage.setItem("dailyuseful-notes", value);
+        } catch {
+            setResult("Could not save notes in this browser.");
+        }
+    }
+
+    async function copyResult() {
+        try {
+            await navigator.clipboard.writeText(result);
+            setResult(result + " (Copied!)");
+        } catch {
+            setResult("Clipboard access unavailable. Select and copy the result.");
+        }
+    }
+
+    function inputFields() {
+        switch (tool.id) {
+            case "age":
+                return field("dob", "Date of birth", "date");
+
+            case "percentage":
+                return (
+                    <>
+                        {field("value", "Your value")}
+                        {field("total", "Total value")}
+                    </>
+                );
+
+            case "discount":
+                return (
+                    <>
+                        {field("price", "Original price (₹)")}
+                        {field("discount", "Discount (%)")}
+                    </>
+                );
+
+            case "emi":
+                return (
+                    <>
+                        {field("loan", "Loan amount (₹)")}
+                        {field("rate", "Annual interest rate (%)")}
+                        {field("months", "Loan duration (months)")}
+                    </>
+                );
+
+            case "bmi":
+                return (
+                    <>
+                        {field("weight", "Weight (kg)")}
+                        {field("height", "Height (cm)")}
+                    </>
+                );
+
+            case "word":
+                return (
+                    <label className="field">
+                        Enter your text
+                        <textarea
+                            rows="6"
+                            value={values.text || ""}
+                            onChange={e => update("text", e.target.value)}
+                        />
+                    </label>
+                );
+
+            case "password":
+                return field("length", "Password length (8–64)");
+
+            case "unit":
+                return (
+                    <>
+                        {field("amount", "Enter amount")}
+                        <label className="field">
+                            From
+                            <select
+                                value={values.from || "km"}
+                                onChange={e => update("from", e.target.value)}
+                            >
+                                {["km", "m", "cm", "mm", "ft", "kg", "g", "lb"].map(u =>
+                                    <option key={u}>{u}</option>
+                                )}
+                            </select>
+                        </label>
+                        <label className="field">
+                            To
+                            <select
+                                value={values.to || "m"}
+                                onChange={e => update("to", e.target.value)}
+                            >
+                                {["km", "m", "cm", "mm", "ft", "kg", "g", "lb"].map(u =>
+                                    <option key={u}>{u}</option>
+                                )}
+                            </select>
+                        </label>
+                    </>
+                );
+
+            case "qr":
+                return field("qrText", "Text or website URL", "text", "https://example.com");
+
+            case "notes":
+                return (
+                    <label className="field">
+                        Your private notes
+                        <textarea
+                            rows="9"
+                            value={notes}
+                            onChange={e => saveNotes(e.target.value)}
+                            placeholder="Write your notes here..."
+                        />
+                        <small>Saved locally in this browser.</small>
+                    </label>
+                );
+
+            default:
+                return null;
+        }
+    }
+
+    return (
+        <div className="modal-backdrop" onClick={onClose}>
+            <section
+                className="tool-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-label={tool.name}
+                onClick={e => e.stopPropagation()}
+            >
+                <div className="modal-header">
+                    <div>
+                        <span className="tool-icon">{tool.icon}</span>
+                        <h2>{tool.name}</h2>
+                    </div>
+                    <button className="close-btn" onClick={onClose} aria-label="Close">
+                        <X />
+                    </button>
+                </div>
+
+                <p className="modal-description">{tool.description}</p>
+
+                <div className="modal-fields">
+                    {inputFields()}
+                </div>
+
+                {tool.id !== "notes" && (
+                    <button
+                        className="calculate-btn"
+                        onClick={tool.id === "qr" ? generateQR : calculate}
+                    >
+                        {tool.id === "qr" ? "Generate QR Code" :
+                            tool.id === "word" ? "Count Text" :
+                                tool.id === "password" ? "Generate Password" :
+                                    "Calculate"}
+                    </button>
+                )}
+
+                {result && (
+                    <div className="result-box">
+                        <strong>Result</strong>
+                        <p>{result}</p>
+                        <button className="copy-btn" onClick={copyResult}>
+                            <Copy size={15} /> Copy
+                        </button>
+                    </div>
+                )}
+
+                {qrImage && (
+                    <div className="qr-result">
+                        <img src={qrImage} alt="Generated QR code" />
+                        <a href={qrImage} download="dailyuseful-qr.png">
+                            <Download size={16} /> Download QR Code
+                        </a>
+                    </div>
+                )}
+
+                {tool.id === "notes" && (
+                    <p className="saved-label">✓ Your notes are saved automatically.</p>
+                )}
+            </section>
+        </div>
+    );
+}

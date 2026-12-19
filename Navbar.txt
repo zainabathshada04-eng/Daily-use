@@ -1,0 +1,23 @@
+
+import { Sparkles } from "lucide-react";
+
+export default function Navbar({ onHome }) {
+    return (
+        <nav className="navbar">
+            <a href="#" className="brand" onClick={onHome}>
+                <span className="brand-icon">
+                    <Sparkles size={21} />
+                </span>
+                DailyUseful
+            </a>
+
+            <a href="#tools" className="nav-link">
+                Explore Tools
+            </a>
+
+            <a href="#about" className="nav-link">
+                About
+            </a>
+        </nav>
+    );
+}
