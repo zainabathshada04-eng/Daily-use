@@ -125,12 +125,9 @@ body {
   transform: translateY(-5px);
 }
 
-.tool-icon {
-  color: #6558e8;
-  margin-bottom: 20px;
-}
-
 .tool-category {
   color: #6558e8;
   font-size: 12px;
-  font
+  font-weight: 600;
+  margin-bottom: 10px;
+}
