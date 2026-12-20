@@ -1,13 +1,19 @@
 import { X, ExternalLink, Sparkles } from "lucide-react";
 
 export default function ToolModal({ tool, onClose }) {
+  if (!tool) return null;
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
         className="modal-content"
         onClick={(e) => e.stopPropagation()}
       >
-        <button onClick={onClose} aria-label="Close">
+        <button
+          className="close-button"
+          onClick={onClose}
+          aria-label="Close"
+        >
           <X size={20} />
         </button>
 
@@ -22,6 +28,7 @@ export default function ToolModal({ tool, onClose }) {
         <p>{tool.description}</p>
 
         <a
+          className="visit-button"
           href={tool.url}
           target="_blank"
           rel="noopener noreferrer"
