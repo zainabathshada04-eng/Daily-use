@@ -1,15 +1,23 @@
+import { ArrowRight, Sparkles } from "lucide-react";
+
 export default function ToolCard({ tool, onClick }) {
   return (
-    <div className="tool-card" onClick={onClick}>
-      <h2>{tool.name}</h2>
+    <div className="tool-card">
+      <div className="tool-icon">
+        <Sparkles size={25} />
+      </div>
 
-      <span className="category">
+      <span className="tool-category">
         {tool.category}
       </span>
 
+      <h3>{tool.name}</h3>
+
       <p>{tool.description}</p>
 
-      <button>Explore Tool</button>
+      <button className="card-link" onClick={onClick}>
+        Explore Tool <ArrowRight size={16} />
+      </button>
     </div>
   );
 }
