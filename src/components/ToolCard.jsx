@@ -15,7 +15,11 @@ export default function ToolCard({ tool, onClick }) {
 
       <p>{tool.description}</p>
 
-      <button className="card-link" onClick={onClick}>
+      <button
+        type="button"
+        className="card-link"
+        onClick={onClick}
+      >
         Explore Tool <ArrowRight size={16} />
       </button>
     </div>
