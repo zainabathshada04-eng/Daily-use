@@ -13,43 +13,83 @@ export default function App() {
 
   const filteredTools = useMemo(() => {
     return tools.filter((tool) =>
-      tool.name.toLowerCase().includes(search.toLowerCase())
+      tool.name.toLowerCase().includes(search.toLowerCase()) ||
+      tool.category.toLowerCase().includes(search.toLowerCase())
     );
   }, [search]);
 
   return (
     <div className={darkMode ? "app dark" : "app"}>
+
       <Navbar />
 
-      <header className="hero">
+      <header className="hero" id="home">
         <Sparkles size={32} />
-        <h1>Discover AI Tools</h1>
-        <p>Find the perfect AI tools to make your work easier.</p>
+
+        <h1>
+          All Your Useful Tools
+          <br />
+          <span>In One Place</span>
+        </h1>
+
+        <p>
+          Discover free online tools to make your daily work
+          easier, faster and smarter.
+        </p>
 
         <div className="search-box">
-          <Search />
+          <Search size={20} />
+
           <input
             type="text"
-            placeholder="Search AI tools..."
+            placeholder="Search your favourite tools..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-
-        <button onClick={() => setDarkMode(!darkMode)}>
-          {darkMode ? <Sun /> : <Moon />}
-        </button>
       </header>
 
-      <main className="tools-grid">
-        {filteredTools.map((tool) => (
-          <ToolCard
-            key={tool.id}
-            tool={tool}
-            onClick={() => setSelectedTool(tool)}
-          />
-        ))}
-      </main>
+      <button
+        className="theme-toggle"
+        onClick={() => setDarkMode(!darkMode)}
+      >
+        {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+      </button>
+
+      <section className="tools-section" id="tools">
+        <h2>Explore Our Tools</h2>
+
+        <p>Find the right tool for your everyday needs.</p>
+
+        <div className="tools-grid">
+          {filteredTools.length > 0 ? (
+            filteredTools.map((tool) => (
+              <ToolCard
+                key={tool.id}
+                tool={tool}
+                onClick={() => setSelectedTool(tool)}
+              />
+            ))
+          ) : (
+            <p>No tools found.</p>
+          )}
+        </div>
+      </section>
+
+      <section className="about-section" id="about">
+        <h2>About DailyUseful</h2>
+        <p>
+          DailyUseful brings helpful online tools together
+          in one place. Our goal is to make everyday tasks
+          simple and convenient.
+        </p>
+      </section>
+
+      <footer className="footer">
+        <h2>DailyUseful</h2>
+        <p>Free tools for everyone.</p>
+        <small>© 2026 DailyUseful. All rights reserved.</small>
+      </footer>
 
       {selectedTool && (
         <ToolModal
@@ -57,6 +97,7 @@ export default function App() {
           onClose={() => setSelectedTool(null)}
         />
       )}
+
     </div>
   );
 }
