@@ -3,10 +3,10 @@ import { Sparkles } from "lucide-react";
 export default function Navbar() {
   return (
     <nav className="navbar">
-      <div className="logo">
+      <a href="#home" className="logo">
         <Sparkles size={24} />
-        <span>AI Tools Hub</span>
-      </div>
+        <span>DailyUseful</span>
+      </a>
 
       <div className="nav-links">
         <a href="#home">Home</a>
