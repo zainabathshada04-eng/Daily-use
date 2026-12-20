@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
-import { Search, Moon, Sun, Sparkles } from "lucide-react";
+import { Search, Moon, Sun, Sparkles, X, ExternalLink } from "lucide-react";
 
 import { tools } from "./data/tools.js";
 import Navbar from "./components/Navbar.jsx";
 import ToolCard from "./components/ToolCard.jsx";
-import ToolModal from "./components/ToolModal.jsx";
 
 export default function App() {
   const [search, setSearch] = useState("");
@@ -57,3 +56,75 @@ export default function App() {
       </button>
 
       <section className="tools-section" id="tools">
+        <h2>Explore Our Tools</h2>
+        <p>Find the right tool for your everyday needs.</p>
+
+        <div className="tools-grid">
+          {filteredTools.length > 0 ? (
+            filteredTools.map((tool) => (
+              <ToolCard
+                key={tool.id}
+                tool={tool}
+                onClick={() => setSelectedTool(tool)}
+              />
+            ))
+          ) : (
+            <p>No tools found.</p>
+          )}
+        </div>
+      </section>
+
+      <section className="about-section" id="about">
+        <h2>About DailyUseful</h2>
+        <p>
+          DailyUseful brings helpful online tools together
+          in one place. Our goal is to make everyday tasks
+          simple and convenient.
+        </p>
+      </section>
+
+      <footer className="footer">
+        <h2>DailyUseful</h2>
+        <p>Free tools for everyone.</p>
+        <small>© 2026 DailyUseful. All rights reserved.</small>
+      </footer>
+
+      {selectedTool && (
+        <div
+          className="modal-overlay"
+          onClick={() => setSelectedTool(null)}
+        >
+          <div
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="close-button"
+              onClick={() => setSelectedTool(null)}
+              aria-label="Close"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="tool-icon">
+              <Sparkles size={28} />
+            </div>
+
+            <h2>{selectedTool.name}</h2>
+            <p className="category">{selectedTool.category}</p>
+            <p>{selectedTool.description}</p>
+
+            <a
+              className="visit-button"
+              href={selectedTool.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit Website <ExternalLink size={16} />
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
