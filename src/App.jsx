@@ -20,7 +20,6 @@ export default function App() {
 
   return (
     <div className={darkMode ? "app dark" : "app"}>
-
       <Navbar />
 
       <header className="hero" id="home">
@@ -52,52 +51,9 @@ export default function App() {
       <button
         className="theme-toggle"
         onClick={() => setDarkMode(!darkMode)}
+        aria-label="Toggle dark mode"
       >
         {darkMode ? <Sun size={20} /> : <Moon size={20} />}
       </button>
 
       <section className="tools-section" id="tools">
-        <h2>Explore Our Tools</h2>
-
-        <p>Find the right tool for your everyday needs.</p>
-
-        <div className="tools-grid">
-          {filteredTools.length > 0 ? (
-            filteredTools.map((tool) => (
-              <ToolCard
-                key={tool.id}
-                tool={tool}
-                onClick={() => setSelectedTool(tool)}
-              />
-            ))
-          ) : (
-            <p>No tools found.</p>
-          )}
-        </div>
-      </section>
-
-      <section className="about-section" id="about">
-        <h2>About DailyUseful</h2>
-        <p>
-          DailyUseful brings helpful online tools together
-          in one place. Our goal is to make everyday tasks
-          simple and convenient.
-        </p>
-      </section>
-
-      <footer className="footer">
-        <h2>DailyUseful</h2>
-        <p>Free tools for everyone.</p>
-        <small>© 2026 DailyUseful. All rights reserved.</small>
-      </footer>
-
-      {selectedTool && (
-        <ToolModal
-          tool={selectedTool}
-          onClose={() => setSelectedTool(null)}
-        />
-      )}
-
-    </div>
-  );
-}
